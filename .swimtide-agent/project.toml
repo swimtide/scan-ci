@@ -1,0 +1,6 @@
+format = "swimtide.agent/1"
+project = "scan-ci"
+plan = ".swimtide-agent/tasks"
+planning = "light"
+quality = "medium"
+additional = ["Public repository. Keep internal context local. Require explicit public release approval before pushing."] # optional extra controls, never exemptions
