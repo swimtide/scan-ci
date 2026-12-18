@@ -1,80 +1,46 @@
-# assurance-scan-ci
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark.svg">
+  <img src="assets/readme/banner-light.svg" width="100%" alt="Swimtide Scan CI">
+</picture>
 
-Public GitHub Actions distribution for
-[Assurance Scan](https://scan.squease.ai).
+## Executive summary
 
-This repository intentionally contains only:
+**Scan CI connects GitHub Actions to Assurance Scan through a reusable workflow.**
 
-- the reusable GitHub Actions workflow;
-- the small caller template copied into consumer repositories; and
-- public documentation for that integration.
+- **Keep setup small.** A single caller file covers default branch pushes and eligible pull requests.
+- **Verify the tools.** The workflow checks the scanner and uploader images before use.
+- **Trace a result.** The pull request summary links to the run for the selected revision.
 
-The Assurance Scan application repository and deployment configuration remain
-private. Runtime images are published separately through GHCR and are
-anonymously retrievable so GitHub-hosted runners can use them without package
-credentials. As with any public container image, the files shipped inside those
-runtime images can be downloaded and inspected.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/guidance-dark.svg">
+  <img src="assets/readme/guidance-light.svg" width="100%" alt="A pull request becomes ready for review against the default branch.">
+</picture>
 
-## Add Assurance Scan to a repository
+## For people
 
-Use the Setup instructions in Assurance Scan, or copy
-[`templates/assurance-scan.yml`](templates/assurance-scan.yml) to
-`.github/workflows/assurance-scan.yml` on the repository's default branch.
-The public copy uses `main`; replace both trigger values when a repository has a
-different default branch. The workflow generated inside Assurance Scan fills in
-the selected repository's actual default branch automatically.
+Use [Assurance Scan](https://scan.squease.ai) Setup for an enabled repository. Compare the generated caller with the [public template](templates/assurance-scan.yml). Check the default branch, permissions and workflow revision before committing.
 
-The caller deliberately stays small:
+The template currently pins the original distribution. Keep the generated reference until the receiving service accepts a replacement.
 
-```yaml
-jobs:
-  scan:
-    permissions:
-      contents: read
-      id-token: write
-      pull-requests: write
-    uses: 26457513/assurance-scan-ci/.github/workflows/scan.yml@79e5d269299de46227fba7ebd4f6e63b945f9566
-```
+## For AI agents
 
-It scans:
+Give your agent the default branch name and a copy of the caller file with secrets removed.
 
-- pushes to the default branch; and
-- non-draft pull requests targeting the default branch when opened, reopened,
-  synchronized or marked ready for review.
+~~~text
+Use https://github.com/swimtide/scan-ci
+Compare my caller with templates/assurance-scan.yml.
+Check triggers, permissions and the pinned workflow revision.
+Report differences without changing the caller or running a scan.
+~~~
 
-Feature branches do not need their own copy of the workflow. Developers can use
-the local Assurance Scan container for branches that do not yet have a pull
-request targeting the default branch.
+## Inputs and outputs
 
-## Trust and data flow
+A pull request becomes ready for review against the default branch.
 
-The reusable workflow resolves the public producer and uploader images to exact
-digests, verifies their Sigstore signatures and verifies the signed release
-attestation binding the pair together. It then scans the checked-out revision
-on the GitHub runner and sends the bounded result bundle to Assurance Scan using
-a short-lived GitHub OIDC token.
+| Item | Example |
+|---|---|
+| Input | A GitHub event, repository identity and commit SHA. |
+| Output | A bounded report with findings, scanner status, code context, SARIF and a software bill of materials (SBOM). |
+| Check | Verify the linked run covers the intended commit. Review the data sent before enabling uploads. |
 
-No Assurance Scan upload secret is stored in the consumer repository. The full
-repository is mounted read-only into the scanner and is not uploaded wholesale.
-The upload contains normalized findings, scanner status, bounded code context
-around findings, repository/branch/commit provenance, SARIF and the CycloneDX
-SBOM.
-
-The pull-request summary links directly to the selected run's results. Its
-query-based focus survives sign-in redirects, while the matching fragment gives
-already authenticated browsers an immediate native anchor target.
-
-The server accepts an upload only when GitHub's signed claims identify:
-
-- an enabled GitHub App repository;
-- a push to its verified default branch or a pull request targeting it;
-- the expected caller path; and
-- this reusable workflow on protected `main`.
-
-## Public runtime packages
-
-- `ghcr.io/26457513/assurance-scan-ci`
-- `ghcr.io/26457513/assurance-scan-ci-upload`
-- `ghcr.io/26457513/assurance-scan-cli`
-
-The hosted application image is not public.
+[Setup and trust model](REFERENCE.md) · [Reusable workflow](.github/workflows/scan.yml)
