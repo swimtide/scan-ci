@@ -3,7 +3,7 @@
   <img src="assets/readme/banner-light.svg" width="100%" alt="Swimtide Scan CI">
 </picture>
 
-## Executive summary
+## In a nutshell
 
 **Scan CI connects GitHub Actions to Assurance Scan through a reusable workflow.**
 
